@@ -1,10 +1,14 @@
 ##cách xài
+
 tải file về,làm theo bước sau
 ##Bước 1
+
 cho video mp4 vào
 ##bước 2
+
 đổi tên thành video.mp4
 ##bước 3
+
 xài lệnh này để chạy
 ---linux:
 cài :
