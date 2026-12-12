@@ -1,13 +1,14 @@
-#cách xài
+##cách xài
 tải file về,làm theo bước sau
-#Bước 1
+##Bước 1
 cho video mp4 vào
-#bước 2
+##bước 2
 đổi tên thành video.mp4
-#bước 3
+##bước 3
 xài lệnh này để chạy
 ---linux:
-cài :```sudo apt update && sudo apt install -y python3-opencv ffmpeg```
+cài :
+```sudo apt update && sudo apt install -y python3-opencv ffmpeg```
 
 
 
@@ -58,13 +59,21 @@ if __name__ == "__main__":
     play(sys.argv[1] if len(sys.argv) > 1 else "video.mp4", int(sys.argv[2]) if len(sys.argv) > 2 else 100)
 EOF
 ```
--có nhạc:```ffmpeg -y -f lavfi -i testsrc=duration=5:size=320x240:rate=24 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac video.mp4```
--ko nhạc:```python3 ascii_video.py video.mp4 100```
-nếu là link khác thư mục:```python3 ascii_video.py "/duong/dan/khac.mp4" 80```
+-có nhạc:
+```ffmpeg -y -f lavfi -i testsrc=duration=5:size=320x240:rate=24 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac video.mp4
+```
+-ko nhạc:
+```python3 ascii_video.py video.mp4 100
+```
+nếu là link khác thư mục:
+```python3 ascii_video.py "/duong/dan/khac.mp4" 80
+```
 ---windows:
-vào powershell:```mkdir "$HOME\mp4-to-ascii" -Force | Out-Null; cd "$HOME\mp4-to-ascii"
+vào powershell:
+```mkdir "$HOME\mp4-to-ascii" -Force | Out-Null; cd "$HOME\mp4-to-ascii"
 pip install opencv-python
-winget install Gyan.FFmpeg```
+winget install Gyan.FFmpeg
+```
 
 vào thư mục có file:
 ```
