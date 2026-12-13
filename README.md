@@ -1,139 +1,19 @@
-##cách xài
+Markdown# Terminal ASCII / UTF-8 Media Player
 
-tải file về,làm theo bước sau
+Phát video **MP4**, hiển thị ảnh (**PNG, JPG, JPEG, SVG**) và stream **webcam** trực tiếp trên terminal dưới dạng ký tự **ASCII** hoặc **UTF-8**, hỗ trợ **chữ màu RGB 24-bit** (không tô nền) hoặc **không màu**, đồng bộ âm thanh qua `ffplay` và tua nhanh/lùi video bằng phím mũi tên.
 
-##Bước 1
+## Cài đặt
 
-cho video mp4 vào
-
-##bước 2
-
-đổi tên thành video.mp4
-
-##bước 3
-
-xài lệnh này để chạy
-
----linux:
-cài :
-```sudo apt update && sudo apt install -y python3-opencv ffmpeg```
-
-
-
-vô thư mục có file.py:
-```cat << 'EOF' > ascii_video.py
-import os, shutil, subprocess, sys, time, cv2
-if os.name == "nt": os.system("")
-ASCII_CHARS = " .:-=+*#%@"
-
-def frame_to_ascii(frame, width=100):
-    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    h, w = gray.shape
-    resized = cv2.resize(gray, (width, max(1, int(width * (h / w) * 0.5))), interpolation=cv2.INTER_AREA)
-    scale = (len(ASCII_CHARS) - 1) / 255.0
-    return "\n".join("".join(ASCII_CHARS[int(px * scale)] for px in row) for row in resized)
-
-def start_audio(path):
-    if not shutil.which("ffplay"): return None
-    return subprocess.Popen(["ffplay", "-nodisp", "-vn", "-autoexit", "-loglevel", "error", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-def play(path, width=100):
-    cap = cv2.VideoCapture(path)
-    if not cap.isOpened(): return print("Khong mo duoc file:", path)
-    fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
-    delay = 1.0 / fps
-    audio = start_audio(path)
-    t0, idx = time.perf_counter(), 0
-    sys.stdout.write("\033[?25l\033[2J"); sys.stdout.flush()
-    try:
-        while True:
-            exp = int((time.perf_counter() - t0) * fps)
-            while idx < exp:
-                if not cap.grab(): return
-                idx += 1
-            ret, frame = cap.read()
-            if not ret: break
-            idx += 1
-            sys.stdout.write("\033[H" + frame_to_ascii(frame, width) + "\n"); sys.stdout.flush()
-            slp = (t0 + idx * delay) - time.perf_counter()
-            if slp > 0: time.sleep(slp)
-    except KeyboardInterrupt: pass
-    finally:
-        cap.release()
-        if audio and audio.poll() is None: audio.terminate(); audio.wait()
-        sys.stdout.write("\033[?25h\033[0m\n"); sys.stdout.flush()
-
-if __name__ == "__main__":
-    play(sys.argv[1] if len(sys.argv) > 1 else "video.mp4", int(sys.argv[2]) if len(sys.argv) > 2 else 100)
-EOF
-```
--có nhạc:
-```ffmpeg -y -f lavfi -i testsrc=duration=5:size=320x240:rate=24 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac video.mp4
-```
--ko nhạc:
-```python3 ascii_video.py video.mp4 100
-```
-nếu là link khác thư mục:
-```python3 ascii_video.py "/duong/dan/khac.mp4" 80
-```
----windows:
-vào powershell:
-```mkdir "$HOME\mp4-to-ascii" -Force | Out-Null; cd "$HOME\mp4-to-ascii"
+```bash
 pip install opencv-python
-winget install Gyan.FFmpeg
-```
-
-vào thư mục có file:
-```
-@'
-import os, shutil, subprocess, sys, time, cv2
-if os.name == "nt": os.system("")
-ASCII_CHARS = " .:-=+*#%@"
-
-def frame_to_ascii(frame, width=100):
-    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    h, w = gray.shape
-    resized = cv2.resize(gray, (width, max(1, int(width * (h / w) * 0.5))), interpolation=cv2.INTER_AREA)
-    scale = (len(ASCII_CHARS) - 1) / 255.0
-    return "\n".join("".join(ASCII_CHARS[int(px * scale)] for px in row) for row in resized)
-
-def start_audio(path):
-    if not shutil.which("ffplay"): return None
-    return subprocess.Popen(["ffplay", "-nodisp", "-vn", "-autoexit", "-loglevel", "error", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-def play(path, width=100):
-    cap = cv2.VideoCapture(path)
-    if not cap.isOpened(): return print("Khong mo duoc file:", path)
-    fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
-    delay = 1.0 / fps
-    audio = start_audio(path)
-    t0, idx = time.perf_counter(), 0
-    sys.stdout.write("\033[?25l\033[2J"); sys.stdout.flush()
-    try:
-        while True:
-            exp = int((time.perf_counter() - t0) * fps)
-            while idx < exp:
-                if not cap.grab(): return
-                idx += 1
-            ret, frame = cap.read()
-            if not ret: break
-            idx += 1
-            sys.stdout.write("\033[H" + frame_to_ascii(frame, width) + "\n"); sys.stdout.flush()
-            slp = (t0 + idx * delay) - time.perf_counter()
-            if slp > 0: time.sleep(slp)
-    except KeyboardInterrupt: pass
-    finally:
-        cap.release()
-        if audio and audio.poll() is None: audio.terminate(); audio.wait()
-        sys.stdout.write("\033[?25h\033[0m\n"); sys.stdout.flush()
-
-if __name__ == "__main__":
-    play(sys.argv[1] if len(sys.argv) > 1 else "video.mp4", int(sys.argv[2]) if len(sys.argv) > 2 else 100)
-'@ | Set-Content -Path "ascii_video.py" -Encoding UTF8
-```
-
-rồi:```dir
-Copy-Item "D:\Duong\Dan\video.mp4" .\video.mp4
-ffmpeg -y -f lavfi -i testsrc=duration=5:size=320x240:rate=24 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -pix_fmt yuv420p -c:a aac video.mp4
-python ascii_video.py video.mp4 100
-python ascii_video.py "D:\Duong\Dan\khac.mp4" 80```
+Có âm thanh khi xem video MP4: Cài ffmpeg (bao gồm ffplay) và thêm vào PATH. Nếu thiếu ffplay, video vẫn phát nhưng không có tiếng.Hỗ trợ file .svg: Cài cairosvg (pip install cairosvg) hoặc cài inkscape / rsvg-convert trên hệ điều hành.Cách dùngBashpython3 player.py [nguồn] [tùy chọn]
+python3 player.py -h
+python3 player.py --help
+Bảng tùy chọn dòng lệnhTùy chọnTham sốMô tảMặc định-4, --mp4FILEPhát file video MP4 trên terminalvideo.mp4 (nếu không truyền nguồn)-p, --imageFILEHiển thị ảnh tĩnh (png, jpg, jpeg, svg) trên terminal—-w, --webcam[CAM]Mở webcam trực tiếp trên terminal (truyền số 0, 1... hoặc đường dẫn thiết bị)0-s, --sizeW-H hoặc WKích thước hiển thị dạng RỘNG-CAO (vd: 128-64) hoặc chỉ RỘNG (vd: 140, tự tính chiều cao theo tỉ lệ)140-f, --fpsFPSSố khung hình mỗi giây (1 trở lên)60-ac, --ascii—Dùng bộ ký tự ASCII chuẩn ( .:-=+*#%@)Bật-u8, --utf8—Dùng bộ ký tự UTF-8 chuyển sắc mịn ( .·:=+*#%@█)Tắt-c, --color—Hiển thị chữ màu RGB 24-bit (không tô nền màu)Bật-nc, --no-color—Hiển thị ký tự không màu (màu mặc định của terminal)Tắt--seekSECSố giây tua lùi / tua tới mỗi lần bấm phím mũi tên5.0--bg—Cờ giữ tương thích ngược với cú pháp cũTắtBạn có thể dùng -4 file.mp4 / -p anh.png hoặc truyền trực tiếp tên file (vd: python3 player.py photo.jpg). Nếu không truyền nguồn, script tìm video.mp4 ở thư mục hiện tại.Ví dụBashpython3 player.py -4 video.mp4 -s 128-64 -f 30 -ac -c
+python3 player.py -4 video.mp4 -s 140 -f 60 -u8 -c
+python3 player.py -4 video.mp4 -s 128-64 -f 30 -u8 -nc --seek 10
+python3 player.py -p photo.jpg -s 120-40 -u8 -c
+python3 player.py -p logo.svg -s 100 -ac -nc
+python3 player.py -w -s 128-64 -f 30 -ac -c
+python3 player.py -w 1 -s 128-64 -f 30 -u8 -nc
+Phím điều khiển & Lưu ýMũi tên Trái (←) / Phải (→): Tua lùi / tua tới video theo --seek và đồng bộ lại âm thanh qua ffplay.Ctrl + C: Dừng phát, giải phóng thiết bị và khôi phục con trỏ cùng trạng thái terminal.Tỉ lệ khung hình: Nhập W-H (như -s 64-64) sẽ ép đúng số cột và hàng nên có thể hơi méo tỉ lệ; chỉ nhập chiều rộng (như -s 128) sẽ tự giữ tỉ lệ cân đối hơn.Hiệu năng & Font: Đặt -f khớp với FPS thực của video (thường 30 hoặc 60) để chạy mượt; nếu dùng -u8 bị lỗi ký tự, hãy chọn font hỗ trợ Unicode Block Elements hoặc dùng -ac.
